@@ -1,39 +1,53 @@
 (function () {
   const training = window.warehouseTraining || {};
   const modules = Array.isArray(training.modules) ? training.modules : [];
-  const resources = training.resources || {};
-  const config = training.config || { passingScore: 80, storageKey: "warehouse-training" };
+  const resourcesById = training.resourcesById || {};
+  const config = training.config || { passingScore: 80, storageKey: "warehouse-onboarding", unlockMode: "sequential" };
 
   const state = {
-    activeIndex: 0,
     completed: new Set(loadProgress()),
-    resourceTab: "checklists"
+    activeIndex: 0
   };
 
-  const nav = document.getElementById("module-nav");
-  const navProgress = document.getElementById("nav-progress");
-  const progressPercent = document.getElementById("progress-percent");
-  const progressCopy = document.getElementById("progress-copy");
-  const resetButton = document.getElementById("reset-progress");
-  const lessonStage = document.getElementById("lesson-stage");
-  const lessonMeta = document.getElementById("lesson-meta");
-  const lessonTitle = document.getElementById("lesson-title");
-  const lessonLead = document.getElementById("lesson-lead");
-  const focusMap = document.getElementById("focus-map");
-  const lessonSections = document.getElementById("lesson-sections");
-  const practiceList = document.getElementById("practice-list");
-  const riskCopy = document.getElementById("risk-copy");
-  const passBadge = document.getElementById("pass-badge");
-  const quizForm = document.getElementById("quiz-form");
-  const quizResult = document.getElementById("quiz-result");
-  const resourceTabs = document.getElementById("resource-tabs");
-  const resourceContent = document.getElementById("resource-content");
-  const finalCriteria = document.getElementById("final-criteria");
+  const elements = {
+    navProgress: document.getElementById("nav-progress"),
+    openStep: document.getElementById("open-step"),
+    timelineNav: document.getElementById("timeline-nav"),
+    programStage: document.getElementById("program-stage"),
+    dayMeta: document.getElementById("day-meta"),
+    dayTitle: document.getElementById("day-title"),
+    dayGoal: document.getElementById("day-goal"),
+    progressPercent: document.getElementById("progress-percent"),
+    progressCopy: document.getElementById("progress-copy"),
+    summaryBrief: document.getElementById("summary-brief"),
+    summaryShadowing: document.getElementById("summary-shadowing"),
+    summaryPractice: document.getElementById("summary-practice"),
+    summaryProof: document.getElementById("summary-proof"),
+    mentorCopy: document.getElementById("mentor-copy"),
+    dayGate: document.getElementById("day-gate"),
+    dayAgenda: document.getElementById("day-agenda"),
+    shadowingList: document.getElementById("shadowing-list"),
+    practiceList: document.getElementById("practice-list"),
+    dailyArtifacts: document.getElementById("daily-artifacts"),
+    managerCheckin: document.getElementById("manager-checkin"),
+    quizForm: document.getElementById("quiz-form"),
+    quizResult: document.getElementById("quiz-result"),
+    passBadge: document.getElementById("pass-badge"),
+    previousDay: document.getElementById("previous-day"),
+    nextDay: document.getElementById("next-day"),
+    resetProgress: document.getElementById("reset-progress"),
+    dayResources: document.getElementById("day-resources"),
+    emergencyRules: document.getElementById("emergency-rules"),
+    roadmapList: document.getElementById("roadmap-list"),
+    graduationCriteria: document.getElementById("graduation-criteria"),
+    nlmAssets: document.getElementById("nlm-assets")
+  };
+
+  state.activeIndex = getFirstOpenIndex();
 
   function loadProgress() {
     try {
-      const raw = localStorage.getItem(config.storageKey);
-      const parsed = raw ? JSON.parse(raw) : [];
+      const parsed = JSON.parse(localStorage.getItem(config.storageKey) || "[]");
       return Array.isArray(parsed) ? parsed : [];
     } catch (_error) {
       return [];
@@ -46,10 +60,10 @@
 
   function resetProgress() {
     state.completed.clear();
+    state.activeIndex = 0;
     saveProgress();
     render();
-    quizResult.className = "quiz-result";
-    quizResult.textContent = "Прогресс сброшен. Можно пройти курс заново.";
+    setStatus("Прогресс сброшен. Начни с подготовки до выхода.", "neutral");
   }
 
   function escapeHtml(value) {
@@ -60,33 +74,70 @@
       .replace(/"/g, "&quot;");
   }
 
+  function listItems(items) {
+    return (items || []).map((item) => `<li>${escapeHtml(item)}</li>`).join("");
+  }
+
   function sameAnswers(actual, expected) {
     if (actual.length !== expected.length) return false;
     return actual.every((value, index) => value === expected[index]);
   }
 
-  function renderNavigation() {
-    if (!nav) return;
-    nav.innerHTML = modules.map((module, index) => {
+  function getFirstOpenIndex() {
+    if (!modules.length) return 0;
+    const firstNotCompleted = modules.findIndex((module) => !state.completed.has(module.id));
+    return firstNotCompleted === -1 ? modules.length - 1 : firstNotCompleted;
+  }
+
+  function isDayLocked(index) {
+    if (config.unlockMode !== "sequential") return false;
+    if (index <= 0) return false;
+    return !state.completed.has(modules[index - 1]?.id);
+  }
+
+  function unlockNextDay(module) {
+    state.completed.add(module.id);
+    saveProgress();
+    const nextIndex = Math.min(state.activeIndex + 1, modules.length - 1);
+    return isDayLocked(nextIndex) ? state.activeIndex : nextIndex;
+  }
+
+  function setStatus(message, type) {
+    if (!elements.quizResult) return;
+    elements.quizResult.className = `quiz-result${type === "success" ? " is-success" : type === "error" ? " is-error" : ""}`;
+    elements.quizResult.innerHTML = `<span role="status">${escapeHtml(message)}</span>`;
+  }
+
+  function renderTimeline() {
+    if (!elements.timelineNav) return;
+    elements.timelineNav.innerHTML = modules.map((module, index) => {
       const complete = state.completed.has(module.id);
-      const current = index === state.activeIndex;
+      const locked = isDayLocked(index);
+      const active = index === state.activeIndex;
+      const stateLabel = locked ? "закрыт" : complete ? "зачёт" : active ? "сегодня" : "открыт";
+      const title = locked ? "Откроется после предыдущего зачёта" : module.title;
       return `
-        <button class="day-button${complete ? " is-complete" : ""}" type="button" data-index="${index}" aria-current="${current}">
-          <span class="day-button__number">${complete ? "✓" : index + 1}</span>
-          <span class="day-button__copy">
-            <span>${escapeHtml(module.dayRange)}</span>
-            <strong>${escapeHtml(module.title)}</strong>
+        <button class="timeline-step${complete ? " is-complete" : ""}${locked ? " is-locked" : ""}${active ? " is-active" : ""}" type="button" data-index="${index}" aria-current="${active}" ${locked ? "aria-disabled=\"true\"" : ""}>
+          <span class="timeline-step__day">${escapeHtml(module.dayRange)}</span>
+          <span class="timeline-step__body">
+            <strong>${escapeHtml(title)}</strong>
+            <small>${escapeHtml(module.phase)}</small>
           </span>
-          <span class="day-button__state">${complete ? "зачёт" : "тест"}</span>
+          <span class="timeline-step__state">${escapeHtml(stateLabel)}</span>
         </button>
       `;
     }).join("");
 
-    nav.querySelectorAll("button").forEach((button) => {
+    elements.timelineNav.querySelectorAll("button").forEach((button) => {
       button.addEventListener("click", () => {
-        state.activeIndex = Number(button.dataset.index);
+        const nextIndex = Number(button.dataset.index);
+        if (isDayLocked(nextIndex)) {
+          setStatus("День закрыт до зачёта предыдущего шага.", "error");
+          return;
+        }
+        state.activeIndex = nextIndex;
         render();
-        lessonStage.focus({ preventScroll: true });
+        elements.programStage?.focus({ preventScroll: true });
       });
     });
   }
@@ -95,58 +146,86 @@
     const complete = state.completed.size;
     const total = modules.length;
     const percent = total ? Math.round((complete / total) * 100) : 0;
-    navProgress.textContent = `${complete} из ${total}`;
-    progressPercent.textContent = `${percent}%`;
-    progressCopy.textContent = percent === 100
-      ? "Курс закрыт. Проверь итоговые критерии с руководителем."
-      : "Зачёт по каждому дню ставится после мини-теста.";
+    const current = modules[state.activeIndex];
+    if (elements.navProgress) elements.navProgress.textContent = `${complete} из ${total}`;
+    if (elements.openStep) elements.openStep.textContent = current ? current.dayRange : "Старт";
+    if (elements.progressPercent) elements.progressPercent.textContent = `${percent}%`;
+    if (elements.progressCopy) {
+      elements.progressCopy.textContent = percent === 100
+        ? "Маршрут закрыт. Остался живой допуск с руководителем."
+        : "Следующий день откроется после зачёта текущего.";
+    }
     document.documentElement.style.setProperty("--progress-angle", `${(percent / 100) * 360}deg`);
   }
 
-  function renderLesson() {
+  function renderDay() {
     const module = modules[state.activeIndex];
-    if (!module) {
-      lessonSections.innerHTML = '<p role="status">Пока нет данных для урока.</p>';
+    if (!module) return;
+    if (elements.dayMeta) elements.dayMeta.textContent = `${module.phase} · ${module.dayRange}`;
+    if (elements.dayTitle) elements.dayTitle.textContent = module.title;
+    if (elements.dayGoal) elements.dayGoal.textContent = module.goal;
+    if (elements.summaryBrief) elements.summaryBrief.textContent = module.agenda?.[0] || module.goal;
+    if (elements.summaryShadowing) elements.summaryShadowing.textContent = module.shadowing?.[0] || "Сначала смотри показ.";
+    if (elements.summaryPractice) elements.summaryPractice.textContent = module.practice?.[0] || "Повтори руками.";
+    if (elements.summaryProof) elements.summaryProof.textContent = module.proof;
+    if (elements.mentorCopy) elements.mentorCopy.textContent = module.mentor;
+    if (elements.dayAgenda) elements.dayAgenda.innerHTML = listItems(module.agenda);
+    if (elements.shadowingList) elements.shadowingList.innerHTML = listItems(module.shadowing);
+    if (elements.practiceList) elements.practiceList.innerHTML = listItems(module.practice);
+    if (elements.dailyArtifacts) elements.dailyArtifacts.textContent = module.proof;
+  }
+
+  function renderGate() {
+    const module = modules[state.activeIndex];
+    if (!module || !elements.dayGate) return;
+    const complete = state.completed.has(module.id);
+    elements.dayGate.innerHTML = `
+      <span class="section-label">Критерий допуска</span>
+      <p>${escapeHtml(module.gate)}</p>
+      <strong>${complete ? "Зачёт получен" : "Зачёт ещё не получен"}</strong>
+    `;
+  }
+
+  function renderManagerCheckin() {
+    const module = modules[state.activeIndex];
+    if (!module || !elements.managerCheckin) return;
+    elements.managerCheckin.innerHTML = listItems(module.managerCheckin);
+  }
+
+  function renderDailyResources() {
+    const module = modules[state.activeIndex];
+    if (!module || !elements.dayResources) return;
+    const activeResources = (module.resources || [])
+      .map((id) => resourcesById[id])
+      .filter(Boolean);
+
+    if (!activeResources.length) {
+      elements.dayResources.innerHTML = '<p class="empty-state" role="status">Пока нет данных для этого дня.</p>';
       return;
     }
 
-    lessonMeta.textContent = `${module.eyebrow} · ${module.dayRange} · ${module.time}`;
-    lessonTitle.textContent = module.title;
-    lessonLead.textContent = module.lead;
-
-    focusMap.innerHTML = (module.focus || []).map((item) => `
-      <article class="focus-tile">
-        <span>${escapeHtml(item.label)}</span>
-        <h3>${escapeHtml(item.title)}</h3>
-        <p>${escapeHtml(item.text)}</p>
+    elements.dayResources.innerHTML = activeResources.map((resource) => `
+      <article class="resource-item">
+        <h3>${escapeHtml(resource.title)}</h3>
+        <ul>${listItems(resource.steps)}</ul>
       </article>
     `).join("");
-
-    lessonSections.innerHTML = (module.sections || []).map((section) => `
-      <article class="content-block">
-        <h3>${escapeHtml(section.title)}</h3>
-        ${section.text ? `<p>${escapeHtml(section.text)}</p>` : ""}
-        ${section.bullets ? `<ul>${section.bullets.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ul>` : ""}
-      </article>
-    `).join("");
-
-    practiceList.innerHTML = (module.practice || []).map((item) => `<li>${escapeHtml(item)}</li>`).join("");
-    riskCopy.textContent = module.risk || "Если ситуация непонятна, остановись и уточни.";
   }
 
   function renderQuiz() {
     const module = modules[state.activeIndex];
     const questions = module?.quiz || [];
-    passBadge.textContent = `${config.passingScore}%`;
-    quizResult.className = "quiz-result";
-    quizResult.textContent = "";
+    if (elements.passBadge) elements.passBadge.textContent = `${config.passingScore}%`;
+    if (!elements.quizForm) return;
+    elements.quizResult.className = "quiz-result";
+    elements.quizResult.textContent = "";
 
     if (!questions.length) {
-      quizForm.innerHTML = '<p role="status">Пока нет данных для теста.</p>';
+      elements.quizForm.innerHTML = '<p role="status">Пока нет данных для проверки.</p>';
       return;
     }
 
-    quizForm.innerHTML = `
+    elements.quizForm.innerHTML = `
       ${questions.map((question, qIndex) => {
         const inputType = question.type === "multiple" ? "checkbox" : "radio";
         return `
@@ -166,7 +245,7 @@
           </fieldset>
         `;
       }).join("")}
-      <button class="primary-button" type="submit">Проверить ответы</button>
+      <button class="primary-button" type="submit">Проверить и открыть следующий шаг</button>
     `;
   }
 
@@ -174,11 +253,11 @@
     event.preventDefault();
     const module = modules[state.activeIndex];
     const questions = module?.quiz || [];
-    if (!questions.length) return;
+    if (!questions.length || !elements.quizForm) return;
 
     let correctCount = 0;
     for (const question of questions) {
-      const checked = [...quizForm.querySelectorAll(`input[name="${CSS.escape(question.id)}"]:checked`)]
+      const checked = [...elements.quizForm.querySelectorAll(`input[name="${CSS.escape(question.id)}"]:checked`)]
         .map((input) => Number(input.value))
         .sort((a, b) => a - b);
       if (sameAnswers(checked, [...question.correct].sort((a, b) => a - b))) {
@@ -188,104 +267,77 @@
 
     const score = Math.round((correctCount / questions.length) * 100);
     if (score >= config.passingScore) {
-      state.completed.add(module.id);
-      saveProgress();
-      quizResult.className = "quiz-result is-success";
-      quizResult.textContent = `Зачёт: ${score}%. День отмечен как пройден.`;
-      renderNavigation();
-      renderProgress();
+      const nextIndex = unlockNextDay(module);
+      state.activeIndex = nextIndex;
+      render();
+      setStatus(`Зачёт: ${score}%. Открыт шаг: ${modules[nextIndex]?.dayRange || "следующий"}.`, "success");
     } else {
-      quizResult.className = "quiz-result is-error";
-      quizResult.textContent = `Пока ${score}%. Нужно ${config.passingScore}%. Пересмотри блок и попробуй ещё раз.`;
+      setStatus(`Пока ${score}%. Нужно ${config.passingScore}%. Вернись к практике и контрольной точке.`, "error");
     }
   }
 
-  function getResourceTabs() {
-    return [
-      { id: "checklists", label: "Чек-листы" },
-      { id: "scripts", label: "Скрипты" },
-      { id: "criticalErrors", label: "Ошибки" },
-      { id: "nlmAssets", label: "NLM" }
-    ];
+  function renderStaticRails() {
+    if (elements.emergencyRules) elements.emergencyRules.innerHTML = listItems(training.emergencyRules || []);
+    if (elements.roadmapList) {
+      elements.roadmapList.innerHTML = (training.roadmap || []).map((item) => `
+        <li><strong>${escapeHtml(item.label)}</strong><span>${escapeHtml(item.goal)}</span></li>
+      `).join("");
+    }
+    if (elements.graduationCriteria) elements.graduationCriteria.innerHTML = listItems(training.graduationCriteria || []);
+    if (elements.nlmAssets) {
+      elements.nlmAssets.innerHTML = (training.nlmAssets || []).map((item) => `
+        <article class="asset-item">
+          <h3>${escapeHtml(item.title)}</h3>
+          <p>${escapeHtml(item.description)}</p>
+          ${item.type === "image" ? `<img src="${escapeHtml(item.href)}" alt="${escapeHtml(item.title)}">` : ""}
+          ${item.type === "audio" ? `<audio controls preload="metadata" src="${escapeHtml(item.href)}"></audio>` : ""}
+          ${item.type === "document" ? `<a class="ghost-button asset-link" href="${escapeHtml(item.href)}" target="_blank" rel="noreferrer">Открыть PDF</a>` : ""}
+        </article>
+      `).join("");
+    }
   }
 
-  function renderResources() {
-    const tabs = getResourceTabs();
-    resourceTabs.innerHTML = tabs.map((tab) => `
-      <button class="tab-button" type="button" role="tab" aria-selected="${state.resourceTab === tab.id}" data-tab="${tab.id}">
-        ${escapeHtml(tab.label)}
-      </button>
-    `).join("");
-
-    resourceTabs.querySelectorAll("button").forEach((button) => {
-      button.addEventListener("click", () => {
-        state.resourceTab = button.dataset.tab;
-        renderResources();
-      });
-    });
-
-    const active = resources[state.resourceTab];
-    if (!Array.isArray(active) || !active.length) {
-      resourceContent.innerHTML = '<p class="empty-state" role="status">Пока нет данных.</p>';
+  function moveDay(delta) {
+    const nextIndex = state.activeIndex + delta;
+    if (nextIndex < 0 || nextIndex >= modules.length) return;
+    if (isDayLocked(nextIndex)) {
+      setStatus("День закрыт до зачёта предыдущего шага.", "error");
       return;
     }
-
-    if (state.resourceTab === "criticalErrors") {
-      resourceContent.innerHTML = `
-        <ol class="compact-list danger-list">
-          ${active.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}
-        </ol>
-      `;
-      return;
-    }
-
-    if (state.resourceTab === "nlmAssets") {
-      resourceContent.innerHTML = `
-        <div class="asset-list">
-          ${active.map((item) => `
-            <article class="asset-item">
-              <h3>${escapeHtml(item.title)}</h3>
-              <p>${escapeHtml(item.description)}</p>
-              ${item.type === "image" ? `<img src="${escapeHtml(item.href)}" alt="${escapeHtml(item.title)}">` : ""}
-              ${item.type === "audio" ? `<audio controls preload="metadata" src="${escapeHtml(item.href)}"></audio>` : ""}
-              ${item.type === "document" ? `<a class="ghost-button asset-link" href="${escapeHtml(item.href)}" target="_blank" rel="noreferrer">Открыть PDF</a>` : ""}
-            </article>
-          `).join("")}
-        </div>
-      `;
-      return;
-    }
-
-    resourceContent.innerHTML = `
-      <div class="resource-list">
-        ${active.map((item) => `
-          <article class="resource-item">
-            <h3>${escapeHtml(item.title)}</h3>
-            <ul>
-              ${(item.steps || item.lines || []).map((line) => `<li>${escapeHtml(line)}</li>`).join("")}
-            </ul>
-          </article>
-        `).join("")}
-      </div>
-    `;
+    state.activeIndex = nextIndex;
+    render();
+    elements.programStage?.focus({ preventScroll: true });
   }
 
-  function renderFinalCriteria() {
-    const items = resources.finalCriteria || [];
-    finalCriteria.innerHTML = items.map((item) => `<li>${escapeHtml(item)}</li>`).join("");
+  function updateControls() {
+    if (elements.previousDay) {
+      elements.previousDay.disabled = state.activeIndex === 0;
+      elements.previousDay.textContent = "Предыдущий день";
+    }
+    if (elements.nextDay) {
+      const nextIndex = state.activeIndex + 1;
+      const atEnd = nextIndex >= modules.length;
+      elements.nextDay.disabled = atEnd || isDayLocked(nextIndex);
+      elements.nextDay.textContent = atEnd ? "Маршрут завершён" : "Следующий день";
+    }
   }
 
   function render() {
-    renderNavigation();
+    renderTimeline();
     renderProgress();
-    renderLesson();
+    renderDay();
+    renderGate();
+    renderManagerCheckin();
+    renderDailyResources();
     renderQuiz();
-    renderResources();
-    renderFinalCriteria();
+    renderStaticRails();
+    updateControls();
   }
 
-  if (quizForm) quizForm.addEventListener("submit", checkQuiz);
-  if (resetButton) resetButton.addEventListener("click", resetProgress);
+  elements.quizForm?.addEventListener("submit", checkQuiz);
+  elements.resetProgress?.addEventListener("click", resetProgress);
+  elements.previousDay?.addEventListener("click", () => moveDay(-1));
+  elements.nextDay?.addEventListener("click", () => moveDay(1));
 
   render();
 })();

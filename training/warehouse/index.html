@@ -4,103 +4,165 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light">
-  <title>Обучение кладовщика — ИнструментБург</title>
-  <meta name="description" content="Web-курс кладовщика ИнструментБург: склад, прокат, LiveSklad, чек-листы и тесты по дням">
+  <title>Онбординг кладовщика — ИнструментБург</title>
+  <meta name="description" content="Последовательная 14-дневная адаптация кладовщика ИнструментБург: наставник, практика, контрольные точки и допуск">
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="warehouse-training.css">
 </head>
 <body>
   <div class="warehouse-shell" id="warehouse-training-app">
-    <header class="topbar">
-      <a class="brand-lockup" href="../../" aria-label="Открыть калькулятор ИнструментБург">
+    <header class="topbar" id="onboarding-control">
+      <a class="brand-lockup" href="../../" aria-label="Открыть учебные материалы ИнструментБург">
         <span class="brand-mark" aria-hidden="true">ИБ</span>
         <span>
-          <span class="eyebrow">Обучение</span>
+          <span class="eyebrow">Онбординг</span>
           <strong>Кладовщик</strong>
         </span>
       </a>
       <div class="topbar__summary">
-        <h1>Склад и прокат без хаоса</h1>
-        <p>Маршрут первых 14 дней: от разведки склада до самостоятельной смены.</p>
+        <h1>14 дней до самостоятельной смены</h1>
+        <p>Один шаг за раз: увидеть, повторить с наставником, сделать руками, показать результат, получить допуск.</p>
       </div>
       <div class="topbar__actions">
         <a class="ghost-button" href="../">Все учебные модули</a>
-        <button class="ghost-button" type="button" id="reset-progress">Сбросить прогресс</button>
+        <button class="ghost-button" type="button" id="reset-progress">Сбросить</button>
       </div>
     </header>
 
-    <aside class="day-nav" aria-labelledby="day-nav-title">
+    <aside class="timeline-rail" id="timeline-rail" aria-labelledby="timeline-title">
       <div class="panel-head">
-        <span class="section-label" id="day-nav-title">Маршрут</span>
-        <strong id="nav-progress">0 из 0</strong>
+        <div>
+          <span class="section-label" id="timeline-title">Маршрут</span>
+          <strong id="nav-progress">0 из 15</strong>
+        </div>
+        <span class="status-pill" id="open-step">Старт</span>
       </div>
-      <nav id="module-nav" aria-label="Дни обучения кладовщика"></nav>
+      <nav id="timeline-nav" aria-label="Последовательность дней адаптации"></nav>
     </aside>
 
-    <main class="lesson-stage" id="lesson-stage" tabindex="-1">
-      <section class="hero-strip" aria-labelledby="lesson-title">
+    <main class="program-stage" id="program-stage" tabindex="-1">
+      <section class="day-hero" aria-labelledby="day-title">
         <div>
-          <p class="lesson-meta" id="lesson-meta"></p>
-          <h2 id="lesson-title"></h2>
-          <p id="lesson-lead"></p>
+          <p class="lesson-meta" id="day-meta"></p>
+          <h2 id="day-title"></h2>
+          <p id="day-goal"></p>
         </div>
-        <div class="score-panel" aria-label="Прогресс курса">
+        <div class="score-panel" aria-label="Прогресс онбординга">
           <span id="progress-percent">0%</span>
-          <p id="progress-copy">Прогресс появится после первого теста.</p>
+          <p id="progress-copy">Следующий день откроется после зачёта.</p>
         </div>
       </section>
 
-      <section class="warehouse-map" aria-labelledby="map-title">
-        <div>
-          <p class="section-label">Карта внимания</p>
-          <h2 id="map-title">Что держать в голове сегодня</h2>
-        </div>
-        <div class="map-grid" id="focus-map"></div>
+      <section class="sequence-summary" id="sequence-summary" aria-label="Логика дня">
+        <article>
+          <span>1</span>
+          <strong>Понять</strong>
+          <p id="summary-brief"></p>
+        </article>
+        <article>
+          <span>2</span>
+          <strong>Посмотреть</strong>
+          <p id="summary-shadowing"></p>
+        </article>
+        <article>
+          <span>3</span>
+          <strong>Сделать</strong>
+          <p id="summary-practice"></p>
+        </article>
+        <article>
+          <span>4</span>
+          <strong>Показать</strong>
+          <p id="summary-proof"></p>
+        </article>
       </section>
 
-      <section class="lesson-body" aria-label="Материал урока">
-        <div class="content-stack" id="lesson-sections"></div>
-        <div class="practice-column">
-          <section class="work-card" aria-labelledby="practice-title">
-            <p class="section-label">Практика</p>
-            <h2 id="practice-title">Задания на смену</h2>
-            <ul id="practice-list"></ul>
-          </section>
-          <section class="work-card risk-card" aria-labelledby="risk-title">
-            <p class="section-label">Риск дня</p>
-            <h2 id="risk-title">Что нельзя пропустить</h2>
-            <p id="risk-copy"></p>
-          </section>
-        </div>
-      </section>
+      <div class="stage-grid">
+        <section class="mentor-panel" id="mentor-panel" aria-labelledby="mentor-title">
+          <p class="section-label">Кто рядом</p>
+          <h2 id="mentor-title">Наставник и рамка дня</h2>
+          <p id="mentor-copy"></p>
+          <div class="gate-card" id="day-gate"></div>
+        </section>
+
+        <section class="daily-card" aria-labelledby="agenda-title">
+          <p class="section-label">Сегодня</p>
+          <h2 id="agenda-title">Порядок смены</h2>
+          <ol id="day-agenda"></ol>
+        </section>
+
+        <section class="daily-card" aria-labelledby="shadowing-title">
+          <p class="section-label">Shadowing</p>
+          <h2 id="shadowing-title">Что сначала посмотреть</h2>
+          <ul id="shadowing-list"></ul>
+        </section>
+
+        <section class="daily-card" aria-labelledby="practice-title">
+          <p class="section-label">Практика</p>
+          <h2 id="practice-title">Что сделать руками</h2>
+          <ul id="practice-list"></ul>
+        </section>
+
+        <section class="daily-card artifact-card" aria-labelledby="artifact-title">
+          <p class="section-label">Артефакт</p>
+          <h2 id="artifact-title">Что оставить после дня</h2>
+          <p id="daily-artifacts"></p>
+        </section>
+
+        <section class="daily-card checkin-card" aria-labelledby="checkin-title">
+          <p class="section-label">Контрольная точка</p>
+          <h2 id="checkin-title">Разговор с руководителем</h2>
+          <ul id="manager-checkin"></ul>
+        </section>
+      </div>
 
       <section class="quiz-panel" aria-labelledby="quiz-title">
         <div class="panel-head">
           <div>
-            <p class="section-label">Проверка</p>
-            <h2 id="quiz-title">Мини-тест</h2>
+            <p class="section-label">Допуск дня</p>
+            <h2 id="quiz-title">Проверка перед следующим шагом</h2>
           </div>
           <span class="pass-badge" id="pass-badge">80%</span>
         </div>
         <form id="quiz-form"></form>
         <div class="quiz-result" id="quiz-result" role="status" aria-live="polite"></div>
       </section>
+
+      <div class="day-controls">
+        <button class="ghost-button" type="button" id="previous-day">Предыдущий день</button>
+        <button class="primary-button" type="button" id="next-day">Следующий день</button>
+      </div>
     </main>
 
-    <aside class="resource-rail" aria-label="Рабочие материалы">
+    <aside class="support-rail" aria-label="Материалы текущего дня">
       <section class="resource-card">
         <div class="panel-head">
-          <span class="section-label">Материалы</span>
+          <span class="section-label">Материалы дня</span>
         </div>
-        <div class="tab-list" id="resource-tabs" role="tablist" aria-label="Материалы кладовщика"></div>
-        <div id="resource-content"></div>
+        <div id="day-resources"></div>
       </section>
 
-      <section class="resource-card final-card">
-        <p class="section-label">Допуск</p>
-        <h2>Итоговые критерии</h2>
-        <ol id="final-criteria"></ol>
+      <section class="resource-card warning-card">
+        <p class="section-label">Стоп-правила</p>
+        <h2>Если не уверен</h2>
+        <ul id="emergency-rules"></ul>
       </section>
+
+      <section class="resource-card">
+        <p class="section-label">30/60/90</p>
+        <h2>После первых 14 дней</h2>
+        <ol id="roadmap-list"></ol>
+      </section>
+
+      <section class="resource-card">
+        <p class="section-label">NLM</p>
+        <h2>Материалы из пакета</h2>
+        <div id="nlm-assets"></div>
+      </section>
+
+      <details class="resource-card final-card">
+        <summary>Итоговые критерии допуска</summary>
+        <ol id="graduation-criteria"></ol>
+      </details>
     </aside>
   </div>
 
