@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Обучение кладовщика — ИнструментБург</title>
+  <meta name="description" content="Web-курс кладовщика ИнструментБург: склад, прокат, LiveSklad, чек-листы и тесты по дням">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="warehouse-training.css">
+</head>
+<body>
+  <div class="warehouse-shell" id="warehouse-training-app">
+    <header class="topbar">
+      <a class="brand-lockup" href="../../" aria-label="Открыть калькулятор ИнструментБург">
+        <span class="brand-mark" aria-hidden="true">ИБ</span>
+        <span>
+          <span class="eyebrow">Обучение</span>
+          <strong>Кладовщик</strong>
+        </span>
+      </a>
+      <div class="topbar__summary">
+        <h1>Склад и прокат без хаоса</h1>
+        <p>Маршрут первых 14 дней: от разведки склада до самостоятельной смены.</p>
+      </div>
+      <div class="topbar__actions">
+        <a class="ghost-button" href="../">Все учебные модули</a>
+        <button class="ghost-button" type="button" id="reset-progress">Сбросить прогресс</button>
+      </div>
+    </header>
+
+    <aside class="day-nav" aria-labelledby="day-nav-title">
+      <div class="panel-head">
+        <span class="section-label" id="day-nav-title">Маршрут</span>
+        <strong id="nav-progress">0 из 0</strong>
+      </div>
+      <nav id="module-nav" aria-label="Дни обучения кладовщика"></nav>
+    </aside>
+
+    <main class="lesson-stage" id="lesson-stage" tabindex="-1">
+      <section class="hero-strip" aria-labelledby="lesson-title">
+        <div>
+          <p class="lesson-meta" id="lesson-meta"></p>
+          <h2 id="lesson-title"></h2>
+          <p id="lesson-lead"></p>
+        </div>
+        <div class="score-panel" aria-label="Прогресс курса">
+          <span id="progress-percent">0%</span>
+          <p id="progress-copy">Прогресс появится после первого теста.</p>
+        </div>
+      </section>
+
+      <section class="warehouse-map" aria-labelledby="map-title">
+        <div>
+          <p class="section-label">Карта внимания</p>
+          <h2 id="map-title">Что держать в голове сегодня</h2>
+        </div>
+        <div class="map-grid" id="focus-map"></div>
+      </section>
+
+      <section class="lesson-body" aria-label="Материал урока">
+        <div class="content-stack" id="lesson-sections"></div>
+        <div class="practice-column">
+          <section class="work-card" aria-labelledby="practice-title">
+            <p class="section-label">Практика</p>
+            <h2 id="practice-title">Задания на смену</h2>
+            <ul id="practice-list"></ul>
+          </section>
+          <section class="work-card risk-card" aria-labelledby="risk-title">
+            <p class="section-label">Риск дня</p>
+            <h2 id="risk-title">Что нельзя пропустить</h2>
+            <p id="risk-copy"></p>
+          </section>
+        </div>
+      </section>
+
+      <section class="quiz-panel" aria-labelledby="quiz-title">
+        <div class="panel-head">
+          <div>
+            <p class="section-label">Проверка</p>
+            <h2 id="quiz-title">Мини-тест</h2>
+          </div>
+          <span class="pass-badge" id="pass-badge">80%</span>
+        </div>
+        <form id="quiz-form"></form>
+        <div class="quiz-result" id="quiz-result" role="status" aria-live="polite"></div>
+      </section>
+    </main>
+
+    <aside class="resource-rail" aria-label="Рабочие материалы">
+      <section class="resource-card">
+        <div class="panel-head">
+          <span class="section-label">Материалы</span>
+        </div>
+        <div class="tab-list" id="resource-tabs" role="tablist" aria-label="Материалы кладовщика"></div>
+        <div id="resource-content"></div>
+      </section>
+
+      <section class="resource-card final-card">
+        <p class="section-label">Допуск</p>
+        <h2>Итоговые критерии</h2>
+        <ol id="final-criteria"></ol>
+      </section>
+    </aside>
+  </div>
+
+  <script src="warehouse-training-data.js"></script>
+  <script src="warehouse-training-app.js"></script>
+</body>
+</html>

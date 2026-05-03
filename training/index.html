@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Учебный модуль — Калькулятор СЦ ИнструментБург</title>
+  <meta name="description" content="Интерактивное обучение работе с калькулятором СЦ ИнструментБург">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="training.css">
+</head>
+<body>
+  <div class="training-shell" id="training-app">
+    <header class="topbar">
+      <div class="brand-mark" aria-hidden="true">ИБ</div>
+      <div>
+        <p class="eyebrow">Учебный модуль</p>
+        <h1>Калькулятор сервисного центра</h1>
+      </div>
+      <div class="topbar-actions">
+        <a class="ghost-link" href="/">К калькулятору</a>
+        <a class="ghost-link" href="/kb/parts-catalog/">Методичка по запчастям</a>
+        <button class="text-button" type="button" id="reset-progress">Сбросить прогресс</button>
+      </div>
+    </header>
+
+    <aside class="course-nav">
+      <div class="course-nav__head">
+        <span class="section-label">Модули</span>
+        <strong id="nav-progress">0 из 0</strong>
+      </div>
+      <nav aria-label="Модули обучения" id="module-nav"></nav>
+    </aside>
+
+    <main class="lesson-stage" tabindex="-1">
+      <section class="lesson-card" aria-live="polite">
+        <div class="lesson-meta" id="lesson-meta"></div>
+        <h2 id="lesson-title"></h2>
+        <p class="lesson-lead" id="lesson-lead"></p>
+        <div class="lesson-layout">
+          <figure class="media-frame">
+            <button class="media-inspector" id="media-zoom" type="button">
+              <span class="media-inspector__label">Открыть крупнее</span>
+              <img id="lesson-media" alt="">
+            </button>
+            <figcaption>
+              <span id="lesson-caption"></span>
+              <span class="caption-hint">Скриншот показан полностью. Нажмите, чтобы рассмотреть детали.</span>
+            </figcaption>
+          </figure>
+          <div class="lesson-copy">
+            <div id="lesson-outcome"></div>
+            <div id="lesson-points"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="practice-panel" aria-labelledby="practice-title">
+        <div>
+          <p class="section-label">Проверка</p>
+          <h2 id="practice-title">Мини-тест</h2>
+        </div>
+        <form id="quiz-form"></form>
+        <div class="quiz-result" id="quiz-result" role="status" aria-live="polite"></div>
+      </section>
+    </main>
+
+    <aside class="course-status">
+      <div class="status-card">
+        <span class="section-label">Прогресс</span>
+        <div class="progress-ring" aria-hidden="true">
+          <span id="progress-percent">0%</span>
+        </div>
+        <p id="progress-copy"></p>
+      </div>
+
+      <div class="status-card">
+        <span class="section-label">Маршрут</span>
+        <ol class="route-list" id="route-list"></ol>
+      </div>
+
+      <div class="status-card asset-card" id="material-panel">
+        <span class="section-label">NLM</span>
+        <h3>Материалы NLM</h3>
+        <p>Загрузка материалов...</p>
+      </div>
+    </aside>
+  </div>
+
+  <div class="image-modal" id="image-modal" hidden role="dialog" aria-modal="true" aria-labelledby="image-modal-title">
+    <div class="image-modal__dialog">
+      <div class="image-modal__head">
+        <h2 id="image-modal-title">Скриншот урока</h2>
+        <button class="text-button image-modal__close" id="image-modal-close" type="button">Закрыть</button>
+      </div>
+      <div class="image-modal__body">
+        <img id="image-modal-img" src="" alt="">
+      </div>
+    </div>
+  </div>
+
+  <script src="training-data.js"></script>
+  <script src="training-app.js"></script>
+</body>
+</html>
