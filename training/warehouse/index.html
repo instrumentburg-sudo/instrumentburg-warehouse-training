@@ -4,166 +4,146 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light">
-  <title>Онбординг кладовщика — ИнструментБург</title>
-  <meta name="description" content="Последовательная 14-дневная адаптация кладовщика ИнструментБург: наставник, практика, контрольные точки и допуск">
+  <title>Стажировка кладовщика — ИнструментБург</title>
+  <meta name="description" content="Пять этапов стажировки кладовщика: подготовка, первый день, зона проката, ритм работы, самостоятельная смена и допуск.">
   <link rel="icon" href="data:,">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Manrope:wght@400;500;700&family=JetBrains+Mono:wght@500&display=swap">
   <link rel="stylesheet" href="warehouse-training.css">
 </head>
 <body>
-  <div class="warehouse-shell" id="warehouse-training-app">
-    <header class="topbar" id="onboarding-control">
-      <a class="brand-lockup" href="../../" aria-label="Открыть учебные материалы ИнструментБург">
+  <div class="page" id="warehouse-training-app">
+    <header class="masthead">
+      <div class="masthead__brand">
         <span class="brand-mark" aria-hidden="true">ИБ</span>
-        <span>
-          <span class="eyebrow">Онбординг</span>
-          <strong>Кладовщик</strong>
-        </span>
-      </a>
-      <div class="topbar__summary">
-        <h1>14 дней до самостоятельной смены</h1>
-        <p>Один шаг за раз: увидеть, повторить с наставником, сделать руками, показать результат, получить допуск.</p>
+        <div>
+          <p class="overline">Инструмент­Бург · Стажировка</p>
+          <h1>Кладовщик. 14 дней до своей смены.</h1>
+        </div>
       </div>
-      <div class="topbar__actions">
-        <a class="ghost-button" href="../">Все учебные модули</a>
-        <button class="ghost-button" type="button" id="reset-progress">Сбросить</button>
+      <div class="masthead__progress" aria-live="polite">
+        <div class="progress-meter">
+          <div class="progress-meter__bar" id="progress-bar"></div>
+        </div>
+        <p class="progress-meter__caption">
+          <strong id="progress-count">0 из 5</strong>
+          <span id="progress-hint">этапов пройдено</span>
+        </p>
+      </div>
+      <div class="masthead__tools">
+        <a class="link" href="../">Все курсы</a>
+        <button class="link link--ghost" type="button" id="reset-progress">Сбросить</button>
       </div>
     </header>
 
-    <aside class="timeline-rail" id="timeline-rail" aria-labelledby="timeline-title">
-      <div class="panel-head">
-        <div>
-          <span class="section-label" id="timeline-title">Маршрут</span>
-          <strong id="nav-progress">0 из 15</strong>
-        </div>
-        <span class="status-pill" id="open-step">Старт</span>
-      </div>
-      <nav id="timeline-nav" aria-label="Последовательность дней адаптации"></nav>
-    </aside>
+    <nav class="stage-tabs" id="stage-tabs" aria-label="Этапы стажировки"></nav>
 
-    <main class="program-stage" id="program-stage" tabindex="-1">
-      <section class="day-hero" aria-labelledby="day-title">
-        <div>
-          <p class="lesson-meta" id="day-meta"></p>
-          <h2 id="day-title"></h2>
-          <p id="day-goal"></p>
-        </div>
-        <div class="score-panel" aria-label="Прогресс онбординга">
-          <span id="progress-percent">0%</span>
-          <p id="progress-copy">Следующий день откроется после зачёта.</p>
+    <main class="stage-board" id="stage-board" tabindex="-1">
+      <section class="stage-hero">
+        <p class="stage-hero__eyebrow">
+          <span id="stage-day-range">До выхода</span>
+          <span class="stage-hero__divider" aria-hidden="true">·</span>
+          <span id="stage-phase">Подготовка</span>
+        </p>
+        <h2 id="stage-title">Понять куда идёшь</h2>
+        <p class="stage-hero__goal" id="stage-goal"></p>
+        <div class="mentor-strip" id="mentor-strip">
+          <span class="overline">Кто рядом</span>
+          <p id="stage-mentor"></p>
         </div>
       </section>
 
-      <section class="sequence-summary" id="sequence-summary" aria-label="Логика дня">
-        <article>
-          <span>1</span>
-          <strong>Понять</strong>
-          <p id="summary-brief"></p>
-        </article>
-        <article>
-          <span>2</span>
-          <strong>Посмотреть</strong>
-          <p id="summary-shadowing"></p>
-        </article>
-        <article>
-          <span>3</span>
-          <strong>Сделать</strong>
-          <p id="summary-practice"></p>
-        </article>
-        <article>
-          <span>4</span>
-          <strong>Показать</strong>
-          <p id="summary-proof"></p>
-        </article>
+      <section class="block block--tasks" aria-labelledby="tasks-title">
+        <header class="block__header">
+          <span class="block__tag block__tag--do">сделать</span>
+          <h3 id="tasks-title">Что нужно сделать</h3>
+        </header>
+        <div id="tasks-body"></div>
       </section>
 
-      <div class="stage-grid">
-        <section class="mentor-panel" id="mentor-panel" aria-labelledby="mentor-title">
-          <p class="section-label">Кто рядом</p>
-          <h2 id="mentor-title">Наставник и рамка дня</h2>
-          <p id="mentor-copy"></p>
-          <div class="gate-card" id="day-gate"></div>
-        </section>
+      <section class="block block--proof" aria-labelledby="proof-title">
+        <header class="block__header">
+          <span class="block__tag block__tag--proof">показать в конце</span>
+          <h3 id="proof-title">Результат этапа</h3>
+        </header>
+        <p id="stage-proof"></p>
+      </section>
 
-        <section class="daily-card" aria-labelledby="agenda-title">
-          <p class="section-label">Сегодня</p>
-          <h2 id="agenda-title">Порядок смены</h2>
-          <ol id="day-agenda"></ol>
-        </section>
+      <section class="block block--mistakes" aria-labelledby="mistakes-title">
+        <header class="block__header">
+          <span class="block__tag block__tag--stop">так не делай</span>
+          <h3 id="mistakes-title">Чего избежать</h3>
+        </header>
+        <ul id="stage-mistakes" class="warning-list"></ul>
+      </section>
 
-        <section class="daily-card" aria-labelledby="shadowing-title">
-          <p class="section-label">Shadowing</p>
-          <h2 id="shadowing-title">Что сначала посмотреть</h2>
-          <ul id="shadowing-list"></ul>
-        </section>
-
-        <section class="daily-card" aria-labelledby="practice-title">
-          <p class="section-label">Практика</p>
-          <h2 id="practice-title">Что сделать руками</h2>
-          <ul id="practice-list"></ul>
-        </section>
-
-        <section class="daily-card artifact-card" aria-labelledby="artifact-title">
-          <p class="section-label">Артефакт</p>
-          <h2 id="artifact-title">Что оставить после дня</h2>
-          <p id="daily-artifacts"></p>
-        </section>
-
-        <section class="daily-card checkin-card" aria-labelledby="checkin-title">
-          <p class="section-label">Контрольная точка</p>
-          <h2 id="checkin-title">Разговор с руководителем</h2>
-          <ul id="manager-checkin"></ul>
-        </section>
-      </div>
-
-      <section class="quiz-panel" aria-labelledby="quiz-title">
-        <div class="panel-head">
-          <div>
-            <p class="section-label">Допуск дня</p>
-            <h2 id="quiz-title">Проверка перед следующим шагом</h2>
-          </div>
-          <span class="pass-badge" id="pass-badge">80%</span>
-        </div>
-        <form id="quiz-form"></form>
+      <section class="block block--quiz" aria-labelledby="quiz-title">
+        <header class="block__header">
+          <span class="block__tag block__tag--check">проверь себя</span>
+          <h3 id="quiz-title">Допуск к следующему этапу</h3>
+          <span class="pass-mark" id="pass-mark">нужно 80%</span>
+        </header>
+        <form id="quiz-form" novalidate></form>
         <div class="quiz-result" id="quiz-result" role="status" aria-live="polite"></div>
       </section>
 
-      <div class="day-controls">
-        <button class="ghost-button" type="button" id="previous-day">Предыдущий день</button>
-        <button class="primary-button" type="button" id="next-day">Следующий день</button>
+      <div class="stage-nav">
+        <button class="button button--ghost" type="button" id="prev-stage">Назад</button>
+        <button class="button button--primary" type="button" id="next-stage">Дальше</button>
       </div>
     </main>
 
-    <aside class="support-rail" aria-label="Материалы текущего дня">
-      <section class="resource-card">
-        <div class="panel-head">
-          <span class="section-label">Материалы дня</span>
-        </div>
-        <div id="day-resources"></div>
+    <aside class="side-rail" aria-label="Справка по стажировке">
+      <section class="card card--team">
+        <header class="card__header">
+          <span class="overline">Команда</span>
+          <h3>Кому какие вопросы</h3>
+        </header>
+        <ul id="team-list" class="team-list"></ul>
       </section>
 
-      <section class="resource-card warning-card">
-        <p class="section-label">Стоп-правила</p>
-        <h2>Если не уверен</h2>
-        <ul id="emergency-rules"></ul>
+      <section class="card card--stop">
+        <header class="card__header">
+          <span class="overline">Главные правила</span>
+          <h3>Стоп-сигналы на смене</h3>
+        </header>
+        <ul id="stop-rules" class="stop-list"></ul>
       </section>
 
-      <section class="resource-card">
-        <p class="section-label">30/60/90</p>
-        <h2>После первых 14 дней</h2>
-        <ol id="roadmap-list"></ol>
+      <section class="card card--facts">
+        <header class="card__header">
+          <span class="overline">Коротко о компании</span>
+          <h3>Цифры и деньги</h3>
+        </header>
+        <dl id="facts-block" class="facts"></dl>
       </section>
 
-      <section class="resource-card">
-        <p class="section-label">NLM</p>
-        <h2>Материалы из пакета</h2>
-        <div id="nlm-assets"></div>
+      <section class="card card--materials">
+        <header class="card__header">
+          <span class="overline">Материалы пакета</span>
+          <h3>Слайды, аудио, лист стажёра</h3>
+        </header>
+        <div id="materials-list"></div>
       </section>
 
-      <details class="resource-card final-card">
-        <summary>Итоговые критерии допуска</summary>
-        <ol id="graduation-criteria"></ol>
+      <section class="card card--after">
+        <header class="card__header">
+          <span class="overline">После 14 дней</span>
+          <h3>Что дальше</h3>
+        </header>
+        <ol id="after-list" class="after-list"></ol>
+      </section>
+
+      <details class="card card--criteria">
+        <summary>Полный список критериев допуска</summary>
+        <ol id="criteria-list" class="criteria-list"></ol>
       </details>
     </aside>
+
+    <footer class="footnote">
+      <p>Стажировка — рамка, не клетка. Шёл медленнее? Скажи руководителю, скорректируйте план.</p>
+    </footer>
   </div>
 
   <script src="warehouse-training-data.js"></script>
